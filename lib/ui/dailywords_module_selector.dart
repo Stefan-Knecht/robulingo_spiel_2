@@ -1,3 +1,4 @@
+import 'package:robulingo_flutter/dailywords_release.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -525,6 +526,7 @@ class _BurgerMenuPanel extends StatelessWidget {
                     ),
                   ],
                 ),
+                if (hasDailyRelease) const DailyReleaseMenu(atHome:true),
               ],
             ),
           ),

@@ -576,6 +576,8 @@ async function handleLog(request, env) {
     let data;
     try {
       data = JSON.parse(line);
+      if (data && typeof data === "object" && (appFlavor !== APP_FLAVOR_DAILYWORDS ||
+          typeof data.app_build !== "string" || !/^[a-f0-9]{12}$/.test(data.app_build))) delete data.app_build;
       data = enrichLogEventWithGeo(data, geo);
     } catch (_) {
       legacyLines.push(line);
@@ -1581,6 +1583,7 @@ function collectTrainingProfileDelta(delta, event, tsMs) {
   }
 
   if (Number.isFinite(tsMs)) {
+    if (tsMs >= Number(delta.lastEventTsMs || 0)) delta.appBuild = event.app_build || null;
     delta.lastEventTsMs = Math.max(Number(delta.lastEventTsMs || 0), Math.floor(tsMs));
   }
 }
@@ -1676,6 +1679,9 @@ async function updateUserTrainingProfile(bucket, uid, delta, sessionId) {
     lastItemId: mergedItems.length > 0 ? mergedItems[mergedItems.length - 1] : null,
     lastSessionId:
       cleanOptionalString(sessionId, 128) || cleanOptionalString(previous.lastSessionId, 128) || null,
+    ...(delta.appBuild || previous.appBuild ? {
+      appBuild: deltaLastTs >= (previousLastTs || 0) ? delta.appBuild || null : previous.appBuild
+    } : {}),
     lastEventTsMs: lastEventTsMs > 0 ? lastEventTsMs : null,
     updatedAt: now,
   };

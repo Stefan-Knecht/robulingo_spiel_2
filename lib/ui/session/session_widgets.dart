@@ -3,6 +3,7 @@
 // Verbindung: Wird direkt von robulingo_app.dart verwendet; nutzt HexagonTrack, Dashboard, Mic-UI.
 // Tücken: Erwartet Status/Callbacks aus dem App-State (Trials, Naming-Flow, Wins); kein eigener State.
 // ------------------------------------------------------------
+import 'package:robulingo_flutter/dailywords_release.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -962,6 +963,7 @@ class _RestartBurgerMenuPanelState extends State<_RestartBurgerMenuPanel> {
                     ),
                   ],
                 ),
+                if (hasDailyRelease) const DailyReleaseMenu(),
               ],
             ),
           ),

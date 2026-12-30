@@ -3,6 +3,7 @@
 // Verbindung: lädt `lib/app/robulingo_app.dart`, das den gesamten Flow steuert.
 // Tücken: Theme/Dialog-Hintergrund werden hier gesetzt; Host/Logic liegen in robulingo_app.dart.
 // ------------------------------------------------------------
+import 'package:robulingo_flutter/dailywords_release.dart';
 import 'dart:async';
 import 'dart:ui';
 
@@ -33,6 +34,7 @@ const List<Locale> _supportedLocales = <Locale>[
 Future<void> main() async {
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
+    dailyRelease.start();
     await initializeInactivityBadgeFeature();
     FlutterError.onError = (details) {
       FlutterError.presentError(details);

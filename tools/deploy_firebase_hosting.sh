@@ -91,7 +91,16 @@ deploy_flavor() {
   if [[ -n "${MEDIA_MANIFEST_VERSION:-}" ]]; then
     BUILD_ARGS+=(--dart-define="MEDIA_MANIFEST_VERSION=$MEDIA_MANIFEST_VERSION")
   fi
+  if [[ "$flavor" == "dailywords" ]]; then
+    local build_id build_time
+    build_id="$(git rev-parse --short=12 HEAD)"
+    build_time="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    BUILD_ARGS+=(--dart-define="DAILYWORDS_BUILD=$build_id" --dart-define="DAILYWORDS_TIME=$build_time")
+  fi
   "${BUILD_ARGS[@]}"
+  if [[ "$flavor" == "dailywords" ]]; then
+    printf '{"app":"dailywords","build":"%s","time":"%s"}\n' "$build_id" "$build_time" > build/web/dailywords-release.json
+  fi
 
   case "$MODE" in
     prod)

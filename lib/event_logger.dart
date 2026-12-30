@@ -4,6 +4,7 @@
 // Schritte: init (Datei anlegen), startSession/endSession, log(type, data).
 // Tücken: I/O-Fehler werden geschluckt; Pfad bei Plattformwechsel prüfen.
 // ------------------------------------------------------------
+import 'package:robulingo_flutter/dailywords_release.dart';
 import 'dart:convert';
 import 'dart:math';
 
@@ -39,6 +40,18 @@ class EventLogger {
   bool _uploadScheduled = false;
   bool _uploadingAudioMatches = false;
   bool _uploadScheduledAudioMatches = false;
+
+  int _writing = 0;
+  bool _sessionOpen = false;
+  bool get safeToRestart =>
+      !_sessionOpen &&
+      _writing == 0 &&
+      _pendingUpload.isEmpty &&
+      !_uploading &&
+      !_uploadScheduled &&
+      _pendingAudioMatchUpload.isEmpty &&
+      !_uploadingAudioMatches &&
+      !_uploadScheduledAudioMatches;
 
   bool get isReady => _ready;
 
@@ -90,13 +103,16 @@ class EventLogger {
   Future<void> startSession({required String lang}) async {
     if (!_ready) return;
     // Neue Session-ID fuer eine zusammenhaengende Trainingsrunde.
+    _sessionOpen = true;
     sessionId = _newSessionId();
     setSessionContext(lang: lang);
     await log('session_start', {'lang': lang});
   }
 
   Future<void> endSession() async {
+    final ending = sessionId;
     await log('session_end', {});
+    if (ending == sessionId) _sessionOpen = false;
   }
 
   /// Waits until pending remote uploads are drained or timeout is reached.
@@ -135,6 +151,7 @@ class EventLogger {
       'ts': now,
       'type': type,
       'session': sessionId,
+      if (hasDailyRelease) 'app_build': dailyBuild,
       if (userId.isNotEmpty) 'user': userId,
       if (startKey != null) 'start_key': startKey,
       if (lang != null) 'lang': lang,
@@ -145,9 +162,12 @@ class EventLogger {
     };
     final line = jsonEncode(payload);
     try {
+      _writing++;
       await _storage!.appendLine(line);
     } catch (_) {
-      // swallow logging errors
+      // Always retain a pending upload below.
+    } finally {
+      _writing--;
     }
     // Always queue for remote upload, even if local storage failed (e.g. web storage blocked).
     _pendingUpload.add(line);

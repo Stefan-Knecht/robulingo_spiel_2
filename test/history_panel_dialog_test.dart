@@ -19,23 +19,16 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(318, 800));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      final flutterErrors = <FlutterErrorDetails>[];
-      final oldOnError = FlutterError.onError;
-      FlutterError.onError = (details) {
-        flutterErrors.add(details);
-      };
-      addTearDown(() => FlutterError.onError = oldOnError);
-
       await tester.pumpWidget(_buildHostApp(hintLoader: _FakeHintLoader()));
-      await tester.tap(find.byKey(const Key('open_history')));
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(const Key('open_history')));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
       await tester.pumpAndSettle();
 
       expect(find.byType(Dialog), findsOneWidget);
 
-      final overflowErrors = flutterErrors
-          .where((e) => e.exceptionAsString().contains('RenderFlex overflowed'))
-          .toList(growable: false);
-      expect(overflowErrors, isEmpty);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets(
@@ -44,19 +37,15 @@ void main() {
       await tester.binding.setSurfaceSize(const Size(318, 800));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
-      final flutterErrors = <FlutterErrorDetails>[];
-      final oldOnError = FlutterError.onError;
-      FlutterError.onError = (details) {
-        flutterErrors.add(details);
-      };
-      addTearDown(() => FlutterError.onError = oldOnError);
-
       await tester.pumpWidget(
         _buildHostApp(
           hintLoader: _FakeHintLoader(delay: const Duration(milliseconds: 60)),
         ),
       );
-      await tester.tap(find.byKey(const Key('open_history')));
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(const Key('open_history')));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      });
       await tester.pumpAndSettle();
 
       final hintIcon = find.byWidgetPredicate((widget) {
@@ -76,26 +65,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 120));
       await tester.pumpAndSettle();
 
-      bool hasPattern(String pattern) =>
-          flutterErrors.any((e) => e.exceptionAsString().contains(pattern));
-
-      FlutterError.onError = oldOnError;
-      expect(
-        hasPattern('TextEditingController was used after being disposed'),
-        isFalse,
-      );
-      expect(
-        hasPattern("Failed assertion: line 6271 pos 12: '_dependents.isEmpty'"),
-        isFalse,
-      );
-      expect(
-        hasPattern("Looking up a deactivated widget's ancestor is unsafe"),
-        isFalse,
-      );
-      expect(
-        hasPattern('Tried to build dirty widget in the wrong build scope'),
-        isFalse,
-      );
+      expect(tester.takeException(), isNull);
     });
   });
 }
