@@ -1,3 +1,4 @@
+import 'activity_stub.dart' if (dart.library.js_interop) 'activity_web.dart';
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
@@ -3018,6 +3019,7 @@ class _RobuLingoAppState extends State<RobuLingoApp>
     if (answeredUuid.isEmpty) return;
     final currentIdx = curriculum.indexWhere((e) => e.uuid == answeredUuid);
     if (currentIdx < 0) return;
+    reportAttempt();
     final nextIdx = (currentIdx + 1) % curriculum.length;
     final nextUuid = curriculum[nextIdx].uuid;
     final startKey = sanitizeStartCurriculum(
